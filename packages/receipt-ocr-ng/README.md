@@ -139,6 +139,15 @@ pnpm install
 pnpm --filter receipt-ocr-ng build
 ```
 
+## 📝 Changelog
+
+### 1.5.0
+
+- New `model` option, and `DEFAULT_MODEL` is exported.
+- Results now include `model` and `usage` (token counts), including when the answer could not be parsed.
+- The reasoning options are sent only to `qwen/` models.
+- The README now has the correct default model and output schema, and made-up example data.
+
 ## 📄 License
 
 MIT © [codepraycode](https://github.com/codepraycode)
