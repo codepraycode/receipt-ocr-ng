@@ -30,10 +30,26 @@ export interface TransactionRecord {
 
 export interface ExtractorConfig {
     groqApiKey: string;
+    /**
+     * Groq model id to use. Defaults to `DEFAULT_MODEL`. Blank means the default.
+     * Lets you compare models without editing the package.
+     */
+    model?: string;
+}
+
+/** Token counts for one extraction call, as reported by Groq. Use them to estimate cost. */
+export interface TokenUsage {
+    promptTokens: number;
+    completionTokens: number;
+    totalTokens: number;
 }
 
 export interface ExtractResult {
     transaction: TransactionRecord | null;
     rawResponse: string;
     error?: string;
+    /** The model that produced this result. */
+    model?: string;
+    /** Token usage for the call. Absent if the API did not report it. */
+    usage?: TokenUsage;
 }
