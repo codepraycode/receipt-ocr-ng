@@ -1,0 +1,6 @@
+# Private: receipts contain names and account numbers. Never commit these.
+data/
+runs/
+.env
+__pycache__/
+*.pyc
