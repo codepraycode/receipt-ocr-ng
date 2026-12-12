@@ -1,0 +1,9 @@
+packages:
+  - packages/*
+  - apps/*
+  - evals
+
+# Carried over from the demo app: skip these native build scripts.
+ignoredBuiltDependencies:
+  - sharp
+  - unrs-resolver

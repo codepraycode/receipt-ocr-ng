@@ -1,0 +1,22 @@
+{
+    "name": "receipt-ocr-ng-evals",
+    "private": true,
+    "type": "module",
+    "description": "Accuracy evaluation for receipt-ocr-ng. The dataset is private and git-ignored.",
+    "scripts": {
+        "eval:init": "node src/init.ts",
+        "eval:split": "node src/split.ts",
+        "eval:check": "node src/check.ts",
+        "eval:run": "node src/run.ts",
+        "typecheck": "tsc --noEmit",
+        "test": "node --test test/*.test.ts",
+        "test:py": "python3 -m unittest discover -s tests -v"
+    },
+    "dependencies": {
+        "receipt-ocr-ng": "workspace:^"
+    },
+    "devDependencies": {
+        "@types/node": "^22.0.0",
+        "typescript": "^5.0.0"
+    }
+}

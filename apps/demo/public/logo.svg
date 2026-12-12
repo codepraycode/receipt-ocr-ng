@@ -1,0 +1,22 @@
+<svg width="240" height="80" viewBox="0 0 240 80" fill="none" xmlns="http://www.w3.org/2000/svg">
+  <defs>
+    <linearGradient id="logoGrad" x1="0%" y1="0%" x2="100%" y2="100%">
+      <stop offset="0%" stop-color="#10b981"/>
+      <stop offset="100%" stop-color="#14b8a6"/>
+    </linearGradient>
+  </defs>
+  
+  <!-- Hex Icon -->
+  <rect x="8" y="12" width="52" height="52" rx="12" fill="#0f172a" stroke="#10b981" stroke-width="3.5"/>
+  <path d="M34 22 L44 30 L34 38 L24 30 Z" fill="#10b981"/>
+  
+  <!-- Receipt Lines -->
+  <rect x="17" y="25" width="34" height="3" rx="1" fill="#e2e8f0"/>
+  <rect x="17" y="32" width="28" height="2.5" rx="1" fill="#e2e8f0"/>
+  <rect x="17" y="38" width="31" height="2.5" rx="1" fill="#e2e8f0"/>
+  
+  <!-- Text -->
+  <text x="78" y="43" font-family="system-ui, -apple-system, BlinkMacSystemFont, sans-serif" font-size="41" font-weight="900" fill="#0f172a" letter-spacing="-2.2px">Dispacc</text>
+  
+  <text x="78" y="63" font-family="monospace" font-size="11.5" font-weight="700" fill="#64748b" letter-spacing="1.8px">RECEIPT OCR</text>
+</svg>

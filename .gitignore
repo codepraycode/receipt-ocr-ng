@@ -144,3 +144,8 @@ vite.config.ts.timestamp-*
 node_modules
 dist
 .env
+
+# Monorepo
+.next/
+*.tsbuildinfo
+!.env.example

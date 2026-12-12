@@ -1,0 +1,65 @@
+{
+    "name": "receipt-ocr-ng",
+    "version": "1.4.4",
+    "description": "AI‑powered receipt OCR for Nigerian fintech transactions (Opay, PalmPay, Kuda, etc.) – extracts structured data from images",
+    "main": "dist/index.js",
+    "types": "dist/index.d.ts",
+    "files": [
+        "dist"
+    ],
+    "scripts": {
+        "build": "tsc",
+        "lint": "eslint src/",
+        "test": "pnpm run build && node --test test/*.test.js",
+        "format": "prettier --write .",
+        "prepublishOnly": "pnpm run build",
+        "version:patch": "pnpm version patch -m \"chore: release v%s\"",
+        "version:minor": "pnpm version minor -m \"chore: release v%s\"",
+        "version:major": "pnpm version major -m \"chore: release v%s\"",
+        "pub": "pnpm publish --access public",
+        "release:patch": "pnpm run version:patch && git push && git push --tags && pnpm run pub",
+        "release:minor": "pnpm run version:minor && git push && git push --tags && pnpm run pub",
+        "release:major": "pnpm run version:major && git push && git push --tags && pnpm run pub"
+    },
+    "peerDependencies": {
+        "groq-sdk": "^1.1.2"
+    },
+    "devDependencies": {
+        "@eslint/js": "^10.0.1",
+        "@types/node": "^25.6.2",
+        "eslint": "^10.3.0",
+        "eslint-config-prettier": "^10.1.8",
+        "eslint-plugin-prettier": "^5.5.5",
+        "prettier": "^3.8.3",
+        "typescript": "^5.0.0",
+        "typescript-eslint": "^8.59.2"
+    },
+    "keywords": [
+        "receipt",
+        "ocr",
+        "vision",
+        "naira",
+        "nigeria",
+        "fintech",
+        "opay",
+        "palmpay",
+        "kuda",
+        "moniepoint",
+        "groq",
+        "llama",
+        "extraction",
+        "transaction"
+    ],
+    "author": "codepraycode",
+    "license": "MIT",
+    "repository": {
+        "type": "git",
+        "url": "git+https://github.com/codepraycode/receipt-ocr-ng.git",
+        "directory": "packages/receipt-ocr-ng"
+    },
+    "bugs": {
+        "url": "https://github.com/codepraycode/receipt-ocr-ng/issues"
+    },
+    "homepage": "https://github.com/codepraycode/receipt-ocr-ng/tree/main/packages/receipt-ocr-ng#readme",
+    "packageManager": "pnpm@10.18.0"
+}

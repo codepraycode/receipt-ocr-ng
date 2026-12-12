@@ -1,14 +1,19 @@
 import Groq from 'groq-sdk';
-import { ExtractorConfig, ExtractResult, TransactionRecord } from './types';
+import { ExtractorConfig, ExtractResult, TokenUsage, TransactionRecord } from './types';
+
+/** The model used when `ExtractorConfig.model` is not set. */
+export const DEFAULT_MODEL = 'qwen/qwen3.6-27b';
 
 export class ReceiptExtractor {
     private client: Groq;
+    private model: string;
 
     constructor(private config: ExtractorConfig) {
         if (!config.groqApiKey) {
             throw new Error('Groq API key is required');
         }
         this.client = new Groq({ apiKey: config.groqApiKey });
+        this.model = config.model?.trim() || DEFAULT_MODEL;
     }
 
     async extractFromBase64(
@@ -29,9 +34,13 @@ export class ReceiptExtractor {
             response = await fetch(url, { signal: controller.signal });
         } catch (err) {
             if ((err as Error).name === 'AbortError') {
-                throw new Error(`Image fetch timed out after ${timeoutMs}ms: ${url}`);
+                throw new Error(`Image fetch timed out after ${timeoutMs}ms: ${url}`, {
+                    cause: err,
+                });
             }
-            throw new Error(`Failed to fetch image from URL: ${(err as Error).message}`);
+            throw new Error(`Failed to fetch image from URL: ${(err as Error).message}`, {
+                cause: err,
+            });
         } finally {
             clearTimeout(timeout);
         }
@@ -46,9 +55,7 @@ export class ReceiptExtractor {
         // Isolate the pure mime-type (e.g., 'image/png; charset=utf-8' -> 'image/png')
         const rawMimeType = response.headers.get('content-type') || 'image/jpeg';
         const mimeType = rawMimeType.split(';')[0].trim() as
-            | 'image/jpeg'
-            | 'image/png'
-            | 'image/webp';
+            'image/jpeg' | 'image/png' | 'image/webp';
 
         return this.extractFromBase64(base64, mimeType);
     }
@@ -56,10 +63,15 @@ export class ReceiptExtractor {
     private async _extract(base64Image: string, mediaType: string): Promise<ExtractResult> {
         const dataUrl = `data:${mediaType};base64,${base64Image}`;
 
+        // reasoning_format / reasoning_effort are options for Qwen's reasoning models on Groq.
+        // Sending them to a model that does not support them risks a request error, so they
+        // are only set for Qwen. (Assumption: check Groq's docs when evaluating other models.)
+        const reasoning = this.model.startsWith('qwen/')
+            ? ({ reasoning_format: 'hidden', reasoning_effort: 'none' } as const)
+            : {};
+
         const chatCompletion = await this.client.chat.completions.create({
-            // Meta-Llama-4 excels at visual JSON layout tracking
-            //model: 'meta-llama/llama-4-scout-17b-16e-instruct',
-            model: 'qwen/qwen3.6-27b',
+            model: this.model,
             messages: [
                 {
                     role: 'user',
@@ -72,8 +84,7 @@ export class ReceiptExtractor {
             temperature: 0, // Keep at 0 for deterministic extractions
             max_tokens: 1024,
             response_format: { type: 'json_object' }, // Enforces JSON natively
-            reasoning_format: 'hidden',
-            reasoning_effort: 'none',
+            ...reasoning,
         });
 
         const rawResponse = chatCompletion.choices[0]?.message?.content;
@@ -81,7 +92,12 @@ export class ReceiptExtractor {
             throw new Error('No response content received from Groq API.');
         }
 
-        return this.parseResponse(rawResponse);
+        // Cost is incurred even when the output fails to parse, so always report usage.
+        return {
+            ...this.parseResponse(rawResponse),
+            model: this.model,
+            usage: toUsage(chatCompletion.usage),
+        };
     }
 
     private getPrompt(): string {
@@ -161,4 +177,19 @@ Analyze the image carefully. If a field is missing, not visible, or completely i
             };
         }
     }
+}
+
+/** Groq reports usage in snake_case and may omit it; return undefined rather than zeros. */
+function toUsage(
+    usage:
+        { prompt_tokens?: number; completion_tokens?: number; total_tokens?: number } | undefined,
+): TokenUsage | undefined {
+    if (!usage) return undefined;
+    const promptTokens = usage.prompt_tokens ?? 0;
+    const completionTokens = usage.completion_tokens ?? 0;
+    return {
+        promptTokens,
+        completionTokens,
+        totalTokens: usage.total_tokens ?? promptTokens + completionTokens,
+    };
 }

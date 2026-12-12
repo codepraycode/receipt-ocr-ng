@@ -1,8 +1,9 @@
-export { ReceiptExtractor } from './extractor';
+export { ReceiptExtractor, DEFAULT_MODEL } from './extractor';
 export type {
     TransactionRecord,
     ExtractorConfig,
     ExtractResult,
+    TokenUsage,
     TransactionStatus,
     TransactionDirection,
 } from './types';
